@@ -31,7 +31,7 @@ export async function PATCH(request: Request, { params }: Context) {
   }
   if ("price" in body) patch.price = Math.round(number(body.price, 0, 0, 1_000_000));
   if ("description" in body) patch.description = text(body.description, 400);
-  if ("image" in body) patch.image = text(body.image, 240);
+  if ("image" in body) patch.image = text(body.image, 1_500_000);
   if ("tags" in body) patch.tags = stringList(body.tags);
   if ("emoji" in body) patch.emoji = text(body.emoji, 12) || "🍔";
   if ("note" in body) patch.note = text(body.note, 160);

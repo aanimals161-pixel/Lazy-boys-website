@@ -117,9 +117,9 @@ export function updateRows<T>(
   );
 }
 
-export function deleteRows(table: string, filters: string[]): Promise<void> {
+export function deleteRows<T>(table: string, filters: string[]): Promise<T[]> {
   const query = filters.length ? `?${filters.join("&")}` : "";
-  return request<void>(`/${table}${query}`, { method: "DELETE" }, "return=minimal");
+  return request<T[]>(`/${table}${query}`, { method: "DELETE" }, "return=representation");
 }
 
 export function rpc<T>(fn: string, args: Record<string, unknown>): Promise<T> {

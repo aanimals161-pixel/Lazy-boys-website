@@ -138,7 +138,9 @@ begin
 
   update public.orders
   set payment_method = p_method,
-      payment_status = 'pending'
+      payment_status = 'pending',
+      payment_ref = null,
+      paid_at = null
   where code = v_order.code;
 
   return next v_intent;

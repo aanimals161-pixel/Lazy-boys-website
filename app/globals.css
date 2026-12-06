@@ -6,8 +6,8 @@
   --white: #ffffff;
   --paper: #fffdf7;
   --ink: #0a4a52;
-  --muted: #5f7578;
-  --line: rgba(10, 74, 82, 0.16);
+  --muted: #3f6468;
+  --line: rgba(10, 74, 82, 0.18);
   --shadow: 7px 7px 0 var(--ink);
   --radius: 22px;
 }
@@ -641,8 +641,8 @@ a {
 .section-head p {
   max-width: 580px;
   margin: 0;
-  font-size: 14px;
-  line-height: 1.65;
+  font-size: 15px;
+  line-height: 1.7;
   color: var(--muted);
 }
 
@@ -657,7 +657,7 @@ a {
   border: 1px solid var(--line);
   border-radius: 8px;
   background: transparent;
-  color: var(--muted);
+  color: var(--ink);
   padding: 9px 15px;
   font-size: 12px;
   font-weight: 600;
@@ -699,9 +699,9 @@ a {
 }
 
 .group-head p {
-  margin: 3px 0 0;
-  font-size: 13px;
-  line-height: 1.4;
+  margin: 4px 0 0;
+  font-size: 14px;
+  line-height: 1.5;
   color: var(--muted);
 }
 
@@ -711,7 +711,7 @@ a {
   border-radius: 0;
   background: transparent;
   padding: 0;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -816,7 +816,7 @@ a {
 }
 
 .card-category {
-  font-size: 9px;
+  font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.16em;
   color: var(--muted);
@@ -825,7 +825,9 @@ a {
 .card-info h3 {
   margin: 7px 0 8px;
   font-size: 20px;
+  font-weight: 700;
   letter-spacing: -0.035em;
+  color: var(--ink);
 }
 
 .card-info p {
@@ -834,8 +836,8 @@ a {
   -webkit-box-orient: vertical;
   overflow: hidden;
   margin: 0 0 18px;
-  font-size: 12px;
-  line-height: 1.6;
+  font-size: 13px;
+  line-height: 1.65;
   color: var(--muted);
   flex: 1;
 }
@@ -861,6 +863,7 @@ a {
   font-size: 18px;
   font-weight: 700;
   letter-spacing: -0.035em;
+  color: var(--ink);
   white-space: nowrap;
 }
 
@@ -918,8 +921,8 @@ a {
 .addons-head p {
   max-width: 320px;
   margin: 0 0 6px;
-  font-size: 13px;
-  line-height: 1.55;
+  font-size: 14px;
+  line-height: 1.6;
   color: var(--muted);
 }
 
@@ -958,7 +961,8 @@ a {
 
 .addon-card small {
   display: block;
-  font-size: 11px;
+  font-size: 12px;
+  line-height: 1.45;
   color: var(--muted);
   margin-top: 3px;
 }
@@ -2208,7 +2212,7 @@ a {
   }
 
   .group-head p {
-    font-size: 12px;
+    font-size: 13px;
   }
 
   .addons-block {
@@ -2515,6 +2519,59 @@ a {
 .admin-btn-ghost {
   background: var(--white);
   color: var(--ink);
+}
+
+.admin-image-field {
+  display: grid;
+  gap: 10px;
+}
+
+.admin-image-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.admin-file-btn {
+  position: relative;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.admin-file-btn input[type="file"] {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.admin-image-preview {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--paper);
+}
+
+.admin-image-preview img {
+  width: 72px;
+  height: 72px;
+  object-fit: cover;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--white);
+  flex: 0 0 auto;
+}
+
+.admin-image-preview small,
+.admin-image-hint {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.45;
+  word-break: break-word;
 }
 
 .admin-btn-danger {

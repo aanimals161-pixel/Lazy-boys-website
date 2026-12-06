@@ -1,6 +1,7 @@
 import { getOrderByCode } from "@/lib/db";
 import { isOnlinePaymentMethod } from "@/lib/payment-methods";
 import { PaymentConfigurationError, startOnlinePayment } from "@/lib/payments";
+import { clientIp, rateLimit, rateLimitResponse } from "@/lib/rate-limit";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -14,6 +15,11 @@ function digits(value: string): string {
 }
 
 export async function POST(request: Request) {
+  const limit = rateLimit({ key: `payments:checkout:${clientIp(request)}`, limit: 20, windowMs: 10 * 60_000 });
+  if (!limit.ok) {
+    return rateLimitResponse(limit.retryAfterSeconds, "Too many payment attempts. Please wait a moment and try again.");
+  }
+
   let body: Record<string, unknown>;
   try {
     body = (await request.json()) as Record<string, unknown>;

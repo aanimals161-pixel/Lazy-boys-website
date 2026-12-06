@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useMemo, useState } from "react";
 import {
@@ -101,11 +101,11 @@ const seedCatalog: CatalogState = {
 };
 
 const tickerText = [
+  "STAY LAZY",
+  "EAT CRAZY",
   "FRESH OFF THE GRILL",
   "CASH OR CARD",
   "COOKED TO ORDER",
-  "NO DISHES, ALL FLAVOUR",
-  "BUILT FOR THE COUCH",
   "ORDER IN, STAY IN",
 ];
 
@@ -160,7 +160,8 @@ export default function RestaurantPage() {
 
     async function loadCatalog() {
       try {
-        const response = await fetch("/api/menu", { cache: "no-store" });
+        // Let the browser/CDN honor cache headers; this avoids a DB hit per page view.
+        const response = await fetch("/api/menu");
         const data = (await response.json()) as Partial<CatalogState>;
         if (!response.ok || !Array.isArray(data.items) || !Array.isArray(data.categories) || !Array.isArray(data.addOns)) {
           return;
@@ -184,11 +185,13 @@ export default function RestaurantPage() {
     }
 
     void loadCatalog();
-    const onFocus = () => void loadCatalog();
-    window.addEventListener("focus", onFocus);
+    // Refresh occasionally instead of on every tab focus to avoid request storms.
+    const timer = window.setInterval(() => {
+      if (document.visibilityState === "visible") void loadCatalog();
+    }, 120_000);
     return () => {
       active = false;
-      window.removeEventListener("focus", onFocus);
+      window.clearInterval(timer);
     };
   }, []);
 
@@ -404,11 +407,17 @@ export default function RestaurantPage() {
   }
 
   async function refreshOrder(code: string, phone: string): Promise<boolean> {
-    if (!code || !phone) return false;
+    const cleanPhone = phone.trim();
+    if (!code || !cleanPhone) {
+      setOrderError("Enter the phone number used for this order.");
+      return false;
+    }
     setStatusRefreshing(true);
     setOrderError("");
     try {
-      const response = await fetch(`/api/orders?code=${encodeURIComponent(code)}&phone=${encodeURIComponent(phone)}`);
+      const response = await fetch(
+        `/api/orders?code=${encodeURIComponent(code)}&phone=${encodeURIComponent(cleanPhone)}`,
+      );
       const data = (await response.json()) as { ok: boolean; error?: string; order?: PlacedOrder };
       if (!response.ok || !data.order) {
         setOrderError(data.error ?? "Couldn't find that order.");
@@ -510,7 +519,6 @@ export default function RestaurantPage() {
             <img className="brand-logo" src="/logo.png" alt="Lazy Boys logo" />
           </span>
           <span className="brand-text">
-            <span className="brand-meta"><i />Cloud kitchen<i /></span>
             <span className="brand-word">LAZY <em>BOYS</em></span>
           </span>
         </a>
@@ -525,11 +533,11 @@ export default function RestaurantPage() {
         <section className="hero" id="top">
           <div className="hero-inner">
             <div className="hero-copy">
-              <span className="eyebrow"><i /> CLOUD KITCHEN · CASH OR CARD</span>
+              <span className="eyebrow"><i /> CASH OR CARD</span>
               <h1>
-                WE COOK.
+                STAY LAZY
                 <br />
-                <span className="hero-accent">YOU</span> <span className="hero-highlight">COUCH.</span>
+                <span className="hero-accent">EAT</span> <span className="hero-highlight">CRAZY</span>
               </h1>
               <p>
                 Smashed burgers, warm wraps and loaded fries. Pick what you want, stay where you are — we&apos;ll
@@ -543,7 +551,6 @@ export default function RestaurantPage() {
                   View bag <BagIcon />
                 </button>
               </div>
-              <span className="hero-note">Fresh to order. Cash at the door.</span>
             </div>
 
             <div className="hero-art" aria-label="Fresh Lazy Boys burger">
@@ -562,7 +569,7 @@ export default function RestaurantPage() {
           <div className="section-head">
             <div>
               <span className="section-kicker">THE MENU</span>
-              <h2>Built for <em>the couch.</em></h2>
+              <h2>Built for <em>the lazy.</em></h2>
               <p>Smashed burgers, warm wraps and fries made fresh when you order.</p>
             </div>
           </div>
@@ -617,6 +624,13 @@ export default function RestaurantPage() {
             </div>
           ))}
 
+          {visibleGroups.length === 0 && (
+            <div className="menu-empty">
+              <h3>Coming soon</h3>
+              <p>Items in this category will appear here once they’re available.</p>
+            </div>
+          )}
+
           {visibleAddOns && (
             <div className="addons-block">
               <div className="addons-head">
@@ -657,9 +671,31 @@ export default function RestaurantPage() {
       </main>
 
       <footer className="footer">
+        <div className="footer-contact">
+          <div className="footer-contact-copy">
+            <span className="section-kicker">CONTACT</span>
+            <h3>Lazy Boys</h3>
+            <p>{site.hours}{site.areas ? ` • ${site.areas}` : ""}</p>
+          </div>
+          <div className="footer-contact-actions">
+            {site.phone ? (
+              <a className="btn btn-dark" href={`tel:${site.phone.replace(/[^\d+]/g, "")}`}>
+                Call / WhatsApp: {site.phone}
+              </a>
+            ) : (
+              <span className="footer-contact-note">Contact details coming soon. Update phone/WhatsApp in site settings.</span>
+            )}
+            {site.whatsapp ? (
+              <a className="btn btn-ghost" href={site.whatsapp} target="_blank" rel="noreferrer">
+                Open WhatsApp
+              </a>
+            ) : null}
+            {site.instagram ? <span className="footer-contact-note">Instagram: {site.instagram}</span> : null}
+          </div>
+        </div>
         <div className="footer-bottom">
           <span>© {new Date().getFullYear()} Lazy Boys. Cooked fresh, delivered to your door.</span>
-          <span>Cash or card · {site.hours}</span>
+          <span>Cash or card • {site.hours}</span>
         </div>
       </footer>
 
@@ -938,3 +974,4 @@ export default function RestaurantPage() {
     </div>
   );
 }
+

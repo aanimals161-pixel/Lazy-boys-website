@@ -16,7 +16,9 @@ type Message = { kind: "ok" | "error"; text: string };
 type OrderRow = {
   code: string;
   customerName: string;
+  phone: string;
   mode: string;
+  address: string | null;
   items: number;
   total: number;
   status: string;
@@ -289,7 +291,9 @@ export function AdminDashboard() {
   const orderRows: OrderRow[] = orders.map((order) => ({
     code: order.code,
     customerName: order.customerName,
+    phone: order.phone,
     mode: order.mode,
+    address: order.address,
     items: order.items.reduce((sum, line) => sum + line.qty, 0),
     total: order.total,
     status: order.status,
@@ -494,9 +498,52 @@ export function AdminDashboard() {
                       <span>Emoji</span>
                       <input value={productDraft.emoji} onChange={(e) => setProductDraft({ ...productDraft, emoji: e.target.value })} />
                     </label>
-                    <label>
-                      <span>Image path</span>
-                      <input value={productDraft.image} onChange={(e) => setProductDraft({ ...productDraft, image: e.target.value })} placeholder="/images/burger-classic.jpg" />
+                    <label className="admin-full">
+                      <span>Image</span>
+                      <div className="admin-image-field">
+                        <input
+                          value={productDraft.image}
+                          onChange={(e) => setProductDraft({ ...productDraft, image: e.target.value })}
+                          placeholder="Paste image URL or /images/..."
+                        />
+                        <div className="admin-image-actions">
+                          <label className="admin-btn admin-btn-small admin-file-btn">
+                            Upload from desktop
+                            <input
+                              type="file"
+                              accept="image/*"
+                              onChange={(e) => {
+                                const file = e.target.files?.[0];
+                                if (!file) return;
+                                const reader = new FileReader();
+                                reader.onload = () => {
+                                  const result = typeof reader.result === "string" ? reader.result : "";
+                                  if (result) setProductDraft((prev) => ({ ...prev, image: result }));
+                                };
+                                reader.readAsDataURL(file);
+                                e.currentTarget.value = "";
+                              }}
+                            />
+                          </label>
+                          {productDraft.image ? (
+                            <button
+                              className="admin-btn admin-btn-small admin-btn-ghost"
+                              type="button"
+                              onClick={() => setProductDraft({ ...productDraft, image: "" })}
+                            >
+                              Remove image
+                            </button>
+                          ) : null}
+                        </div>
+                        {productDraft.image ? (
+                          <div className="admin-image-preview">
+                            <img src={productDraft.image} alt="Product preview" />
+                            <small>{productDraft.image.startsWith("data:") ? "Uploaded from desktop" : productDraft.image}</small>
+                          </div>
+                        ) : (
+                          <small className="admin-image-hint">Use an image URL/path, or upload an image from your desktop.</small>
+                        )}
+                      </div>
                     </label>
                     <label>
                       <span>Tags (comma separated)</span>
@@ -710,13 +757,17 @@ function AdminOrderTable({
     <div className="admin-table-wrap">
       <table className={`admin-table ${compact ? "admin-table-compact" : ""}`}>
         <thead>
-          <tr><th>Code</th><th>Customer</th><th>Items</th><th>Total</th><th>Payment</th><th>Status</th></tr>
+          <tr><th>Code</th><th>Customer</th><th>Phone</th><th>{compact ? "Items" : "Address / Mode"}</th><th>Items</th><th>Total</th><th>Payment</th><th>Status</th></tr>
         </thead>
         <tbody>
           {orders.map((order) => (
             <tr key={order.code}>
               <td><strong>{order.code}</strong><small>{new Date(order.createdAt).toLocaleString("en-PK")}</small></td>
               <td>{order.customerName}<small>{order.mode}</small></td>
+              <td>
+                <a className="admin-link" href={`tel:${order.phone.replace(/[^\d+]/g, "")}`}>{order.phone}</a>
+              </td>
+              <td>{compact ? order.mode : (order.address || (order.mode === "pickup" ? "Pickup" : "—"))}<small>{order.mode}</small></td>
               <td>{order.items}</td>
               <td>{money(order.total)}</td>
               <td>

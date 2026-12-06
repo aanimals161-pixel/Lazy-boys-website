@@ -4,6 +4,7 @@ import { deliveryFeeFor } from "@/lib/menu";
 import { isPaymentMethod, type PaymentMethod } from "@/lib/payment-methods";
 import { onlinePaymentsEnabled } from "@/lib/payments";
 import { calculateTax } from "@/lib/tax";
+import { clientIp, rateLimit, rateLimitResponse } from "@/lib/rate-limit";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -21,6 +22,11 @@ function digits(value: string): string {
 }
 
 export async function POST(request: Request) {
+  const limit = rateLimit({ key: `orders:create:${clientIp(request)}`, limit: 20, windowMs: 10 * 60_000 });
+  if (!limit.ok) {
+    return rateLimitResponse(limit.retryAfterSeconds, "Too many order attempts. Please wait a moment and try again.");
+  }
+
   let body: Record<string, unknown>;
   try {
     body = (await request.json()) as Record<string, unknown>;
@@ -113,6 +119,11 @@ export async function POST(request: Request) {
 }
 
 export async function GET(request: Request) {
+  const limit = rateLimit({ key: `orders:lookup:${clientIp(request)}`, limit: 60, windowMs: 10 * 60_000 });
+  if (!limit.ok) {
+    return rateLimitResponse(limit.retryAfterSeconds, "Too many lookups. Please wait a moment and try again.");
+  }
+
   const url = new URL(request.url);
   const code = cleanText(url.searchParams.get("code"), 20).toUpperCase();
   const phone = cleanText(url.searchParams.get("phone"), 20);

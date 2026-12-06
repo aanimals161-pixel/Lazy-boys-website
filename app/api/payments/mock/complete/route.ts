@@ -1,5 +1,6 @@
 import { completePaymentIntent, getPaymentIntent } from "@/lib/db";
 import { mockPaymentsEnabled } from "@/lib/payments";
+import { clientIp, rateLimit, rateLimitResponse } from "@/lib/rate-limit";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -9,6 +10,11 @@ function fail(message: string, status = 400) {
 }
 
 export async function POST(request: Request) {
+  const limit = rateLimit({ key: `payments:mock:${clientIp(request)}`, limit: 30, windowMs: 10 * 60_000 });
+  if (!limit.ok) {
+    return rateLimitResponse(limit.retryAfterSeconds, "Too many payment requests. Please wait and try again.");
+  }
+
   if (!mockPaymentsEnabled()) {
     return fail("Sandbox payments are disabled.", 404);
   }

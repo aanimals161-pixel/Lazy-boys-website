@@ -19,7 +19,9 @@ export type AdminInsights = {
   recentOrders: {
     code: string;
     customerName: string;
+    phone: string;
     mode: string;
+    address: string | null;
     items: number;
     total: number;
     status: string;
@@ -114,7 +116,9 @@ export async function getInsights(): Promise<AdminInsights> {
       return {
         code: order.code,
         customerName: order.customer_name,
+        phone: order.phone,
         mode: order.mode,
+        address: order.address,
         items: count,
         total: order.total,
         status: orderStatus(order).status,

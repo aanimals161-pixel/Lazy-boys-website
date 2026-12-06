@@ -284,9 +284,15 @@ export async function deleteCategory(
     eq("category_id", id),
   ]);
   if (products.length > 0) {
-    return { ok: false, error: "Move or remove its products before deleting this category." };
+    return {
+      ok: false,
+      error: `Can't delete this category because ${products.length} product${products.length === 1 ? "" : "s"} are still in it. Move or delete those products first.`,
+    };
   }
-  await deleteRows("catalog_categories", [eq("id", id)]);
+  const deleted = await deleteRows<CategoryRow>("catalog_categories", [eq("id", id)]);
+  if (deleted.length === 0) {
+    return { ok: false, error: "Category not found. Refresh and try again." };
+  }
   return { ok: true };
 }
 

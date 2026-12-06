@@ -1,10 +1,10 @@
-import type { Metadata, Viewport } from "next";
+﻿import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Lazy Boys — We Cook. You Couch.",
+  title: "Lazy Boys — Stay Lazy. Eat Crazy.",
   description:
-    "Order smashed beef burgers, loaded fries and more from Lazy Boys. We cook it, you stay on the couch. Cash, card or mobile wallet.",
+    "Order burgers, wraps and fries from Lazy Boys. Freshly cooked, easy to order, and made for lazy cravings. Cash or card.",
   icons: { icon: "/logo.png" },
 };
 

@@ -34,7 +34,7 @@ export async function POST(request: Request) {
     name,
     price: Math.round(number(body.price, 0, 0, 1_000_000)),
     description: text(body.description, 400),
-    image: text(body.image, 240),
+    image: text(body.image, 1_500_000),
     tags: stringList(body.tags),
     emoji: text(body.emoji, 12) || "🍔",
     note: text(body.note, 160),

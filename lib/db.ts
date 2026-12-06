@@ -30,6 +30,7 @@ export type StoredOrder = {
 export type PublicOrder = {
   code: string;
   customerName: string;
+  phone: string;
   mode: OrderMode;
   address: string | null;
   notes: string | null;
@@ -209,6 +210,7 @@ export function toPublicOrder(order: StoredOrder): PublicOrder {
   return {
     code: order.code,
     customerName: order.customer_name,
+    phone: order.phone,
     mode: order.mode,
     address: order.address,
     notes: order.notes,
