@@ -679,7 +679,7 @@ export default function RestaurantPage() {
           </div>
           <div className="footer-contact-actions">
             {site.phone ? (
-              <a className="btn btn-dark" href={`tel:${site.phone.replace(/[^\d+]/g, "")}`}>
+              <a className="btn btn-dark" href={`tel:{string(site.phone).replace(/[^\d+]/g, "")}`}>
                 Call / WhatsApp: {site.phone}
               </a>
             ) : (
